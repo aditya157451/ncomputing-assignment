@@ -4,10 +4,8 @@ from sqlalchemy import text
 
 from app.database import Base, engine
 from app.models.product import Product
-from app.routers import products, orders
 from app.models.order import Order, OrderItem
-from app.routers import auth
-
+from app.routers import products, orders, auth
 
 app = FastAPI(
     title="NComputing Ordering Platform",
@@ -15,37 +13,34 @@ app = FastAPI(
     version="1.0.0",
 )
 
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://ncomputing-assignment.vercel.app"],
+    allow_origins=[
+        "http://localhost:5173",
+        "https://ncomputing-assignment.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-
 Base.metadata.create_all(bind=engine)
-
 
 app.include_router(products.router)
 app.include_router(orders.router)
 app.include_router(auth.router)
 
 
-
-@app.get("/")
+@app.get("/api")
 def root():
     return {
         "message": "NComputing API is running"
     }
 
 
-@app.get("/health")
+@app.get("/api/health")
 def health():
-
     try:
-
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
 
@@ -55,7 +50,6 @@ def health():
         }
 
     except Exception as e:
-
         return {
             "status": "unhealthy",
             "database": "disconnected",
