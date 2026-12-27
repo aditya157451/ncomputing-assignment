@@ -30,6 +30,12 @@ app.include_router(products.router)
 app.include_router(orders.router)
 app.include_router(auth.router)
 
+@app.get("/")
+def home():
+    return {
+        "message": "NComputing Backend is running!"
+    }
+
 
 @app.get("/api")
 def root():
